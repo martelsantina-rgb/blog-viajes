@@ -52,7 +52,7 @@ Cualquier visitante puede leer los posts y buscar destinos. Las personas registr
 ### 1. Clonar el repositorio
 
 ```bash
-git clone https://github.com/TU-USUARIO/blog-viajes.git
+git clone https://github.com/martelsantina-rgb/blog-viajes.git
 cd blog-viajes
 ```
 
@@ -185,4 +185,4 @@ Con los pasos 1 a 8 de arriba, el proyecto se puede reconstruir y probar complet
 
 **Santina** — Proyecto final del curso de Python (Coderhouse), 2026.
 
-- GitHub: [@TU-USUARIO](https://github.com/TU-USUARIO)
+- GitHub: [@martelsantina-rgb](https://github.com/martelsantina-rgb)
