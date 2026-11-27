@@ -1,0 +1,34 @@
+# --- Entorno virtual ---
+venv/
+.venv/
+env/
+
+# --- Variables de entorno (claves reales) ---
+.env
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.pyo
+
+# --- Base de datos local (se crea con "python manage.py migrate") ---
+db.sqlite3
+db.sqlite3-journal
+
+# --- Archivos subidos por usuarios ---
+media/
+
+# --- Estáticos recolectados con collectstatic ---
+staticfiles/
+
+# --- Editores y sistema operativo ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Temporales y logs ---
+*.log
+*.tmp
+*.bak
