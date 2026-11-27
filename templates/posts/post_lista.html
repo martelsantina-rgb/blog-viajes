@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block titulo %}Posts{% endblock %}
+
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <h1 class="h3 mb-0">Posts de viaje</h1>
+  {% if user.is_authenticated %}
+    <a href="{% url 'posts:crear' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nuevo post</a>
+  {% endif %}
+</div>
+
+{% block busqueda %}{% endblock %}
+
+<div class="row g-4">
+  {% for post in posts %}
+    <div class="col-md-6 col-lg-4">{% include "posts/_tarjeta_post.html" %}</div>
+  {% empty %}
+    <div class="col-12">
+      <div class="alert alert-info mb-0">Todavía no hay posts publicados.</div>
+    </div>
+  {% endfor %}
+</div>
+
+{% if is_paginated %}
+<nav class="mt-4" aria-label="Paginación">
+  <ul class="pagination justify-content-center">
+    {% if page_obj.has_previous %}
+      <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Anterior</a></li>
+    {% endif %}
+    <li class="page-item disabled"><span class="page-link">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span></li>
+    {% if page_obj.has_next %}
+      <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Siguiente</a></li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}
+{% endblock %}
