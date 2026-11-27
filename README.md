@@ -15,7 +15,7 @@ Cualquier visitante puede leer los posts y buscar destinos. Las personas registr
 | SQLite | Base de datos (se crea sola) |
 | Pillow | Manejo de imágenes |
 | python-decouple | Variables de entorno (`.env`) |
-| Bootstrap 5 y Bootstrap Icons | Estilos (cargados por CDN) |
+| Bootstrap 5 y Bootstrap Icons | Estilos (incluidos en `static/vendor/`, funcionan sin internet) |
 
 ## Funcionalidades
 
@@ -158,7 +158,7 @@ blog-viajes/
 │   └── management/commands/cargar_demo.py
 ├── usuarios/            # App de usuarios: perfil, registro, login, tests
 ├── templates/           # Templates HTML (base.html y uno por pantalla)
-├── static/              # CSS, JavaScript e imágenes del sitio
+├── static/              # CSS, JavaScript, imágenes del sitio y Bootstrap (vendor/)
 ├── media/               # Imágenes subidas (se crea sola, no se sube a GitHub)
 ├── .env.example         # Variables de entorno necesarias, sin valores reales
 ├── .gitignore
