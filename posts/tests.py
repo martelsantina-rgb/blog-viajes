@@ -88,6 +88,12 @@ class PostTests(TestCase):
         self.assertEqual(self.client.get(reverse("posts:editar", args=[self.post.slug])).status_code, 403)
         self.assertEqual(self.client.post(reverse("posts:eliminar", args=[self.post.slug])).status_code, 403)
 
+    def test_busqueda(self):
+        respuesta = self.client.get(reverse("posts:lista"), {"q": "mendoza"})
+        self.assertContains(respuesta, "Una semana en Mendoza")
+        respuesta = self.client.get(reverse("posts:lista"), {"q": "tokio"})
+        self.assertContains(respuesta, "No se encontraron posts")
+
     def test_slug_unico(self):
         repetido = Post.objects.create(
             titulo="Una semana en Mendoza", destino="Mendoza", resumen="r", contenido="c", autor=self.otro

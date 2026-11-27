@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.db.models import Q
 from django.urls import reverse_lazy
 from django.views.generic import (
     CreateView,
@@ -38,7 +39,26 @@ class PostListView(ListView):
     paginate_by = 6
 
     def get_queryset(self):
-        return Post.objects.select_related("autor")
+        posts = Post.objects.select_related("autor")
+        busqueda = self.request.GET.get("q", "").strip()
+        if busqueda:
+            posts = posts.filter(
+                Q(titulo__icontains=busqueda)
+                | Q(contenido__icontains=busqueda)
+                | Q(destino__icontains=busqueda)
+            )
+        orden = self.request.GET.get("orden")
+        if orden == "antiguos":
+            posts = posts.order_by("creado")
+        elif orden == "titulo":
+            posts = posts.order_by("titulo")
+        return posts
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["busqueda"] = self.request.GET.get("q", "").strip()
+        context["orden"] = self.request.GET.get("orden", "")
+        return context
 
 
 class PostDetailView(DetailView):

@@ -10,14 +10,40 @@
   {% endif %}
 </div>
 
-{% block busqueda %}{% endblock %}
+<form method="get" action="{% url 'posts:lista' %}" class="row g-2 mb-4" role="search">
+  <div class="col-md-7">
+    <input type="search" name="q" value="{{ busqueda }}" class="form-control"
+           placeholder="Buscar por título, destino o contenido…" aria-label="Buscar">
+  </div>
+  <div class="col-md-3">
+    <select name="orden" class="form-select" aria-label="Ordenar">
+      <option value="" {% if not orden %}selected{% endif %}>Más recientes</option>
+      <option value="antiguos" {% if orden == "antiguos" %}selected{% endif %}>Más antiguos</option>
+      <option value="titulo" {% if orden == "titulo" %}selected{% endif %}>Título (A-Z)</option>
+    </select>
+  </div>
+  <div class="col-md-2 d-grid">
+    <button type="submit" class="btn btn-outline-primary"><i class="bi bi-search"></i> Buscar</button>
+  </div>
+</form>
+
+{% if busqueda %}
+  <p class="text-muted">
+    {{ paginator.count }} resultado{{ paginator.count|pluralize }} para «{{ busqueda }}».
+    <a href="{% url 'posts:lista' %}">Ver todos</a>
+  </p>
+{% endif %}
 
 <div class="row g-4">
   {% for post in posts %}
     <div class="col-md-6 col-lg-4">{% include "posts/_tarjeta_post.html" %}</div>
   {% empty %}
     <div class="col-12">
-      <div class="alert alert-info mb-0">Todavía no hay posts publicados.</div>
+      {% if busqueda %}
+        <div class="alert alert-warning mb-0">No se encontraron posts que coincidan con «{{ busqueda }}».</div>
+      {% else %}
+        <div class="alert alert-info mb-0">Todavía no hay posts publicados.</div>
+      {% endif %}
     </div>
   {% endfor %}
 </div>
@@ -26,11 +52,11 @@
 <nav class="mt-4" aria-label="Paginación">
   <ul class="pagination justify-content-center">
     {% if page_obj.has_previous %}
-      <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Anterior</a></li>
+      <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if busqueda %}&amp;q={{ busqueda|urlencode }}{% endif %}{% if orden %}&amp;orden={{ orden }}{% endif %}">Anterior</a></li>
     {% endif %}
     <li class="page-item disabled"><span class="page-link">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span></li>
     {% if page_obj.has_next %}
-      <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Siguiente</a></li>
+      <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if busqueda %}&amp;q={{ busqueda|urlencode }}{% endif %}{% if orden %}&amp;orden={{ orden }}{% endif %}">Siguiente</a></li>
     {% endif %}
   </ul>
 </nav>
