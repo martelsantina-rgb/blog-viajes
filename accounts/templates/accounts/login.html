@@ -1,0 +1,18 @@
+{% extends "posts/base.html" %}
+
+{% block title %}Iniciar sesión | Bitácora de Viajes{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <h1>Iniciar sesión</h1>
+        <form method="post" class="formulario">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <input type="hidden" name="next" value="{{ next }}">
+            <button type="submit" class="btn btn-primary">Ingresar</button>
+        </form>
+        <p class="mt-3">¿No tenés cuenta? <a href="{% url 'registro' %}">Registrate</a></p>
+    </div>
+</div>
+{% endblock %}

@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice">
-  <rect width="800" height="450" fill="#dfe9ec"/>
-  <path d="M0 450 L230 220 L380 360 L520 240 L800 450 Z" fill="#1f4e5f" opacity="0.35"/>
-  <circle cx="620" cy="120" r="50" fill="#f4b860"/>
-  <text x="400" y="420" text-anchor="middle" font-family="Arial, sans-serif" font-size="26" fill="#1f4e5f">Sin imagen</text>
-</svg>

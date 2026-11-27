@@ -1,0 +1,23 @@
+{% extends "posts/base.html" %}
+
+{% block title %}{{ titulo_pagina }} | Bitácora de Viajes{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h1>{{ titulo_pagina }}</h1>
+
+        {% if post and post.imagen %}
+            <p>Imagen actual:</p>
+            <img src="{{ post.imagen.url }}" alt="{{ post.titulo }}" width="300" class="rounded mb-3">
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data" class="formulario">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn btn-primary">{{ texto_boton }}</button>
+            <a href="{% url 'lista_posts' %}" class="btn btn-outline-secondary">Cancelar</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

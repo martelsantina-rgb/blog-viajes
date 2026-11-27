@@ -1,0 +1,14 @@
+{% extends "posts/base.html" %}
+
+{% block title %}Eliminar post | Bitácora de Viajes{% endblock %}
+
+{% block content %}
+<h1>Eliminar post</h1>
+<p>¿Seguro que querés eliminar "{{ post.titulo }}"?</p>
+
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+    <a href="{% url 'detalle_post' post.slug %}" class="btn btn-outline-secondary">Cancelar</a>
+</form>
+{% endblock %}

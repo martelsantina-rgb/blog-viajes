@@ -5,8 +5,6 @@ from .models import Post
 
 @admin.register(Post)
 class PostAdmin(admin.ModelAdmin):
-    list_display = ("titulo", "destino", "autor", "creado")
-    list_filter = ("creado", "autor")
+    list_display = ("titulo", "destino", "autor", "fecha_creacion")
     search_fields = ("titulo", "destino", "contenido")
-    prepopulated_fields = {"slug": ("titulo",)}
-    date_hierarchy = "creado"
+    list_filter = ("fecha_creacion",)

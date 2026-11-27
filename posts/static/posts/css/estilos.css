@@ -1,0 +1,56 @@
+.barra {
+    background-color: #1f4e5f;
+}
+
+.portada {
+    background: linear-gradient(135deg, #1f4e5f, #2f7a8c);
+}
+
+.card-img-top {
+    height: 200px;
+    object-fit: cover;
+}
+
+.imagen-detalle {
+    width: 100%;
+    max-height: 450px;
+    object-fit: cover;
+}
+
+.avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.formulario input[type="text"],
+.formulario input[type="email"],
+.formulario input[type="url"],
+.formulario input[type="password"],
+.formulario input[type="file"],
+.formulario textarea {
+    display: block;
+    width: 100%;
+    padding: 6px 10px;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+}
+
+.formulario label {
+    font-weight: 500;
+    margin-bottom: 4px;
+}
+
+.formulario .errorlist {
+    color: #dc3545;
+    list-style: none;
+    padding-left: 0;
+    margin-bottom: 4px;
+}
+
+.formulario .helptext {
+    display: block;
+    font-size: 0.85em;
+    color: #6c757d;
+}

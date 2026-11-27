@@ -1,123 +1,100 @@
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.contrib.auth.decorators import login_required
 from django.db.models import Q
-from django.urls import reverse_lazy
-from django.views.generic import (
-    CreateView,
-    DeleteView,
-    DetailView,
-    ListView,
-    TemplateView,
-    UpdateView,
-)
+from django.http import HttpResponseForbidden
+from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import PostForm
 from .models import Post
 
 
-class InicioView(TemplateView):
-    """Página de inicio con los últimos posts."""
-
-    template_name = "posts/inicio.html"
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context["ultimos_posts"] = Post.objects.select_related("autor")[:3]
-        return context
+def inicio(request):
+    ultimos_posts = Post.objects.all()[:3]
+    return render(request, "posts/inicio.html", {"ultimos_posts": ultimos_posts})
 
 
-class AcercaView(TemplateView):
-    template_name = "posts/acerca.html"
+def acerca_de(request):
+    return render(request, "posts/acerca_de.html")
 
 
-class PostListView(ListView):
-    """Listado público de posts (visible para visitantes anónimos)."""
+def lista_posts(request):
+    posts = Post.objects.all()
+    busqueda = request.GET.get("q", "")
 
-    model = Post
-    template_name = "posts/post_lista.html"
-    context_object_name = "posts"
-    paginate_by = 6
+    if busqueda:
+        posts = posts.filter(
+            Q(titulo__icontains=busqueda) |
+            Q(contenido__icontains=busqueda) |
+            Q(destino__icontains=busqueda)
+        )
 
-    def get_queryset(self):
-        posts = Post.objects.select_related("autor")
-        busqueda = self.request.GET.get("q", "").strip()
-        if busqueda:
-            posts = posts.filter(
-                Q(titulo__icontains=busqueda)
-                | Q(contenido__icontains=busqueda)
-                | Q(destino__icontains=busqueda)
-            )
-        orden = self.request.GET.get("orden")
-        if orden == "antiguos":
-            posts = posts.order_by("creado")
-        elif orden == "titulo":
-            posts = posts.order_by("titulo")
-        return posts
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context["busqueda"] = self.request.GET.get("q", "").strip()
-        context["orden"] = self.request.GET.get("orden", "")
-        return context
+    return render(request, "posts/lista_posts.html", {
+        "posts": posts,
+        "busqueda": busqueda,
+    })
 
 
-class PostDetailView(DetailView):
-    """Detalle público de un post, buscado por su slug."""
-
-    model = Post
-    template_name = "posts/post_detalle.html"
-    context_object_name = "post"
+def detalle_post(request, slug):
+    post = get_object_or_404(Post, slug=slug)
+    return render(request, "posts/detalle_post.html", {"post": post})
 
 
-class EsAutorMixin(UserPassesTestMixin):
-    """Solo el autor del post (o un superusuario) puede editarlo o borrarlo."""
+@login_required
+def crear_post(request):
+    if request.method == "POST":
+        form = PostForm(request.POST, request.FILES)
 
-    def test_func(self):
-        post = self.get_object()
-        usuario = self.request.user
-        return usuario == post.autor or usuario.is_superuser
+        if form.is_valid():
+            post = form.save(commit=False)
+            post.autor = request.user
+            post.save()
+            messages.success(request, "El post fue creado correctamente.")
+            return redirect("detalle_post", slug=post.slug)
+    else:
+        form = PostForm()
 
-
-class PostCreateView(LoginRequiredMixin, CreateView):
-    """Crear un post: requiere sesión iniciada."""
-
-    model = Post
-    form_class = PostForm
-    template_name = "posts/post_form.html"
-
-    def form_valid(self, form):
-        form.instance.autor = self.request.user
-        messages.success(self.request, "¡Tu post se publicó correctamente!")
-        return super().form_valid(form)
-
-    def form_invalid(self, form):
-        messages.error(self.request, "Revisá los errores del formulario.")
-        return super().form_invalid(form)
+    return render(request, "posts/post_form.html", {
+        "form": form,
+        "titulo_pagina": "Crear post",
+        "texto_boton": "Publicar",
+    })
 
 
-class PostUpdateView(LoginRequiredMixin, EsAutorMixin, UpdateView):
-    """Editar un post: requiere sesión y ser el autor."""
+@login_required
+def editar_post(request, slug):
+    post = get_object_or_404(Post, slug=slug)
 
-    model = Post
-    form_class = PostForm
-    template_name = "posts/post_form.html"
+    if post.autor != request.user:
+        return HttpResponseForbidden("No tenés permiso para editar este post.")
 
-    def form_valid(self, form):
-        messages.success(self.request, "Los cambios se guardaron.")
-        return super().form_valid(form)
+    if request.method == "POST":
+        form = PostForm(request.POST, request.FILES, instance=post)
 
-    def form_invalid(self, form):
-        messages.error(self.request, "Revisá los errores del formulario.")
-        return super().form_invalid(form)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "El post fue actualizado correctamente.")
+            return redirect("detalle_post", slug=post.slug)
+    else:
+        form = PostForm(instance=post)
+
+    return render(request, "posts/post_form.html", {
+        "form": form,
+        "post": post,
+        "titulo_pagina": "Editar post",
+        "texto_boton": "Guardar cambios",
+    })
 
 
-class PostDeleteView(LoginRequiredMixin, EsAutorMixin, DeleteView):
-    """Eliminar un post con pantalla de confirmación."""
+@login_required
+def eliminar_post(request, slug):
+    post = get_object_or_404(Post, slug=slug)
 
-    model = Post
-    template_name = "posts/post_confirmar_borrado.html"
-    success_url = reverse_lazy("posts:lista")
+    if post.autor != request.user:
+        return HttpResponseForbidden("No tenés permiso para eliminar este post.")
 
-    def form_valid(self, form):
-        messages.success(self.request, f"Se eliminó el post «{self.object.titulo}».")
-        return super().form_valid(form)
+    if request.method == "POST":
+        post.delete()
+        messages.success(request, "El post fue eliminado correctamente.")
+        return redirect("lista_posts")
+
+    return render(request, "posts/post_confirm_delete.html", {"post": post})

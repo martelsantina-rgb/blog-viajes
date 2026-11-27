@@ -5,10 +5,9 @@ from django.urls import include, path
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("usuarios/", include("usuarios.urls")),
+    path("accounts/", include("accounts.urls")),
     path("", include("posts.urls")),
 ]
 
-# En desarrollo, Django sirve las imágenes subidas (media).
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

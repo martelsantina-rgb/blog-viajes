@@ -1,0 +1,48 @@
+{% extends "posts/base.html" %}
+{% load static %}
+
+{% block title %}Posts | Bitácora de Viajes{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Posts de viajes</h1>
+    {% if user.is_authenticated %}
+        <a href="{% url 'crear_post' %}" class="btn btn-primary">Nuevo post</a>
+    {% endif %}
+</div>
+
+<form method="get" class="d-flex mb-4">
+    <input type="text" name="q" value="{{ busqueda }}" class="form-control me-2" placeholder="Buscar por título, destino o contenido">
+    <button type="submit" class="btn btn-outline-primary">Buscar</button>
+</form>
+
+{% if busqueda %}
+    <p>Resultados para "{{ busqueda }}" - <a href="{% url 'lista_posts' %}">ver todos</a></p>
+{% endif %}
+
+<div class="row">
+    {% for post in posts %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                {% if post.imagen %}
+                    <img src="{{ post.imagen.url }}" class="card-img-top" alt="{{ post.titulo }}">
+                {% else %}
+                    <img src="{% static 'posts/img/sin-imagen.png' %}" class="card-img-top" alt="Sin imagen">
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ post.titulo }}</h5>
+                    <p class="text-muted mb-1">{{ post.destino }}</p>
+                    <p class="small text-muted">Por {{ post.autor.username }} - {{ post.fecha_creacion|date:"d/m/Y" }}</p>
+                    <a href="{% url 'detalle_post' post.slug %}" class="btn btn-sm btn-primary">Leer más</a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        {% if busqueda %}
+            <p>No se encontraron posts para "{{ busqueda }}".</p>
+        {% else %}
+            <p>Todavía no hay posts publicados.</p>
+        {% endif %}
+    {% endfor %}
+</div>
+{% endblock %}

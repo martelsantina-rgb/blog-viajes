@@ -2,14 +2,12 @@ from django.urls import path
 
 from . import views
 
-app_name = "posts"
-
 urlpatterns = [
-    path("", views.InicioView.as_view(), name="inicio"),
-    path("acerca/", views.AcercaView.as_view(), name="acerca"),
-    path("posts/", views.PostListView.as_view(), name="lista"),
-    path("posts/nuevo/", views.PostCreateView.as_view(), name="crear"),
-    path("posts/<slug:slug>/", views.PostDetailView.as_view(), name="detalle"),
-    path("posts/<slug:slug>/editar/", views.PostUpdateView.as_view(), name="editar"),
-    path("posts/<slug:slug>/eliminar/", views.PostDeleteView.as_view(), name="eliminar"),
+    path("", views.inicio, name="inicio"),
+    path("acerca-de/", views.acerca_de, name="acerca_de"),
+    path("posts/", views.lista_posts, name="lista_posts"),
+    path("posts/crear/", views.crear_post, name="crear_post"),
+    path("posts/<slug:slug>/editar/", views.editar_post, name="editar_post"),
+    path("posts/<slug:slug>/eliminar/", views.eliminar_post, name="eliminar_post"),
+    path("posts/<slug:slug>/", views.detalle_post, name="detalle_post"),
 ]

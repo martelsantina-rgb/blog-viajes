@@ -1,0 +1,46 @@
+{% extends "posts/base.html" %}
+{% load static %}
+
+{% block title %}Mi perfil | Bitácora de Viajes{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4 text-center mb-4">
+        {% if perfil.avatar %}
+            <img src="{{ perfil.avatar.url }}" alt="Avatar" class="avatar mb-3">
+        {% else %}
+            <img src="{% static 'posts/img/sin-imagen.png' %}" alt="Sin avatar" class="avatar mb-3">
+        {% endif %}
+
+        <h1 class="h3">{{ user.username }}</h1>
+        {% if user.first_name or user.last_name %}
+            <p>{{ user.first_name }} {{ user.last_name }}</p>
+        {% endif %}
+        <p class="text-muted">{{ user.email }}</p>
+
+        {% if perfil.biografia %}
+            <p>{{ perfil.biografia }}</p>
+        {% endif %}
+        {% if perfil.link_web %}
+            <p><a href="{{ perfil.link_web }}" target="_blank">{{ perfil.link_web }}</a></p>
+        {% endif %}
+
+        <a href="{% url 'editar_perfil' %}" class="btn btn-outline-primary btn-sm">Editar perfil</a>
+        <a href="{% url 'password_change' %}" class="btn btn-outline-secondary btn-sm">Cambiar contraseña</a>
+    </div>
+
+    <div class="col-md-8">
+        <h2 class="h4">Mis posts</h2>
+        <ul class="list-group">
+            {% for post in mis_posts %}
+                <li class="list-group-item">
+                    <a href="{% url 'detalle_post' post.slug %}">{{ post.titulo }}</a>
+                    <span class="text-muted small">- {{ post.destino }}</span>
+                </li>
+            {% empty %}
+                <li class="list-group-item">Todavía no publicaste posts.</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endblock %}

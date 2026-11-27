@@ -1,0 +1,30 @@
+{% extends "posts/base.html" %}
+{% load static %}
+
+{% block title %}{{ post.titulo }} | Bitácora de Viajes{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h1>{{ post.titulo }}</h1>
+        <p class="text-muted">
+            {{ post.destino }} - Por {{ post.autor.username }} - {{ post.fecha_creacion|date:"d/m/Y" }}
+        </p>
+
+        {% if post.imagen %}
+            <img src="{{ post.imagen.url }}" alt="{{ post.titulo }}" class="img-fluid rounded mb-4 imagen-detalle">
+        {% else %}
+            <img src="{% static 'posts/img/sin-imagen.png' %}" alt="Sin imagen" class="img-fluid rounded mb-4 imagen-detalle">
+        {% endif %}
+
+        <p>{{ post.contenido|linebreaksbr }}</p>
+
+        {% if user == post.autor %}
+            <a href="{% url 'editar_post' post.slug %}" class="btn btn-outline-primary">Editar</a>
+            <a href="{% url 'eliminar_post' post.slug %}" class="btn btn-outline-danger">Eliminar</a>
+        {% endif %}
+
+        <p class="mt-4"><a href="{% url 'lista_posts' %}">Volver a los posts</a></p>
+    </div>
+</div>
+{% endblock %}
