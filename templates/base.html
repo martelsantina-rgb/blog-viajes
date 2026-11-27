@@ -27,7 +27,41 @@
           <li class="nav-item"><a class="nav-link" href="{% url 'posts:lista' %}">Posts</a></li>
           <li class="nav-item"><a class="nav-link" href="{% url 'posts:acerca' %}">Acerca de</a></li>
         </ul>
-        {% block menu_usuario %}{% endblock %}
+        {% if user.is_authenticated %}
+          <ul class="navbar-nav align-items-lg-center">
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'posts:crear' %}"><i class="bi bi-plus-circle"></i> Nuevo post</a>
+            </li>
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button"
+                 data-bs-toggle="dropdown" aria-expanded="false">
+                {% if user.perfil.avatar %}
+                  <img src="{{ user.perfil.avatar.url }}" alt="" class="avatar avatar-chico">
+                {% else %}
+                  <i class="bi bi-person-circle fs-5"></i>
+                {% endif %}
+                {{ user.username }}
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" href="{% url 'usuarios:perfil' %}">Mi perfil</a></li>
+                <li><a class="dropdown-item" href="{% url 'usuarios:editar_perfil' %}">Editar perfil</a></li>
+                <li><a class="dropdown-item" href="{% url 'usuarios:cambiar_password' %}">Cambiar contraseña</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                  <form method="post" action="{% url 'usuarios:logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="dropdown-item">Cerrar sesión</button>
+                  </form>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        {% else %}
+          <div class="d-flex gap-2">
+            <a href="{% url 'usuarios:login' %}" class="btn btn-outline-light btn-sm">Iniciar sesión</a>
+            <a href="{% url 'usuarios:registro' %}" class="btn btn-warning btn-sm">Registrarse</a>
+          </div>
+        {% endif %}
       </div>
     </div>
   </nav>

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block titulo %}Mi perfil{% endblock %}
+
+{% block contenido %}
+<div class="row g-4">
+  <div class="col-md-4">
+    <div class="card shadow-sm text-center">
+      <div class="card-body">
+        {% if perfil.avatar %}
+          <img src="{{ perfil.avatar.url }}" alt="Avatar de {{ user.username }}" class="avatar avatar-grande mb-3">
+        {% else %}
+          <i class="bi bi-person-circle text-secondary" style="font-size: 140px; line-height: 1;"></i>
+        {% endif %}
+        <h1 class="h4 mb-0">{{ user.get_full_name|default:user.username }}</h1>
+        <p class="text-muted mb-2">@{{ user.username }}</p>
+        {% if perfil.ciudad %}<p class="mb-1"><i class="bi bi-geo-alt"></i> {{ perfil.ciudad }}</p>{% endif %}
+        <p class="small text-muted mb-1">{{ user.email }}</p>
+        <p class="small text-muted">Miembro desde {{ user.date_joined|date:"d/m/Y" }}</p>
+        {% if perfil.biografia %}<p>{{ perfil.biografia|linebreaksbr }}</p>{% endif %}
+        <div class="d-grid gap-2">
+          <a href="{% url 'usuarios:editar_perfil' %}" class="btn btn-outline-primary">Editar perfil</a>
+          <a href="{% url 'usuarios:cambiar_password' %}" class="btn btn-outline-secondary">Cambiar contraseña</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="h4 mb-0">Mis posts ({{ mis_posts|length }})</h2>
+      <a href="{% url 'posts:crear' %}" class="btn btn-primary btn-sm">Nuevo post</a>
+    </div>
+    <div class="list-group">
+      {% for post in mis_posts %}
+        <a href="{{ post.get_absolute_url }}" class="list-group-item list-group-item-action d-flex justify-content-between">
+          <span>{{ post.titulo }} <small class="text-muted">· {{ post.destino }}</small></span>
+          <small class="text-muted">{{ post.creado|date:"d/m/Y" }}</small>
+        </a>
+      {% empty %}
+        <div class="list-group-item text-muted">Todavía no publicaste ningún post.</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
